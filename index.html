@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINANCE MONITOR // COMMAND DASHBOARD</title>
+  <script src="theme.js"></script>
+  <script src="config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-row">
+      <a class="brand" href="index.html">FINANCE<span>.</span>MONITOR</a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">Dashboard</a>
+        <a href="markets.html">Markets Hub</a>
+      </nav>
+      <div class="nav-meta">
+        <div class="nav-badge">Single-page monitor</div>
+        <div class="nav-date" id="navDate"></div>
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">Light</button>
+      </div>
+    </div>
+    <div class="ticker-row">
+      <div class="ticker-title">Alert wire</div>
+      <div class="ticker-stream"><div class="ticker-inner" id="tickerInner"></div></div>
+      <div class="ticker-note">Proxy-friendly build</div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="dashboard-grid v4-layout">
+      <div class="column-stack left-rail">
+        <section class="widget" id="marketOverviewWidget">
+          <div class="widget-header">
+            <div class="widget-title">US Indexes</div>
+            <div class="widget-badge">ETF proxies</div>
+          </div>
+          <div class="widget-body">
+            <div class="metric-list" id="marketRows"></div>
+            <div class="vix-chart-wrap"><canvas id="vixChart"></canvas></div>
+          </div>
+        </section>
+
+        <section class="widget" id="sectorWidget">
+          <div class="widget-header">
+            <div class="widget-title">Market Sectors</div>
+            <div class="widget-badge">Sector ETFs</div>
+          </div>
+          <div class="widget-body">
+            <div class="metric-list" id="sectorRows"></div>
+          </div>
+        </section>
+
+        <section class="widget" id="stocksWidget">
+          <div class="widget-header">
+            <div class="widget-title">Stocks</div>
+            <div class="widget-badge">Mega-cap watchlist</div>
+          </div>
+          <div class="widget-body">
+            <div class="metric-list" id="stockRows"></div>
+          </div>
+        </section>
+
+        <section class="widget" id="commodityWidget">
+          <div class="widget-header">
+            <div class="widget-title">Commodities / vol</div>
+            <div class="widget-badge">Proxies + spot</div>
+          </div>
+          <div class="widget-body">
+            <div class="metric-list" id="commodityRows"></div>
+          </div>
+        </section>
+
+        <section class="widget" id="cryptoWidget">
+          <div class="widget-header">
+            <div class="widget-title">Crypto</div>
+            <div class="widget-badge">Alpaca live</div>
+          </div>
+          <div class="widget-body">
+            <div class="metric-list" id="cryptoRows"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="column-stack center-rail">
+        <section class="widget" id="commandWidget">
+          <div class="widget-header">
+            <div class="widget-title">Command dashboard</div>
+            <div class="widget-badge">World-monitor inspired</div>
+          </div>
+          <div class="widget-body">
+            <div class="hero-overview" id="heroOverview"></div>
+            <div class="chart-head">
+              <div>
+                <div class="chart-name" id="chartName">SPY</div>
+                <div class="widget-note">Compact overview of the main risk tape. Default layout keeps the chart centered on the dashboard.</div>
+              </div>
+              <div class="chart-meta">
+                <div class="chart-price" id="chartPrice">$655.83</div>
+                <div class="hero-change up" id="chartChange">+0.09%</div>
+              </div>
+            </div>
+            <div class="chart-tabs">
+              <button class="chart-tab active" data-index="spy">SPY</button>
+              <button class="chart-tab" data-index="qqq">QQQ</button>
+              <button class="chart-tab" data-index="dia">DIA</button>
+              <button class="chart-tab" data-index="iwm">IWM</button>
+            </div>
+            <div class="chart-canvas-wrap"><canvas id="mainChart"></canvas></div>
+          </div>
+        </section>
+
+        <section class="widget wire-wide" id="wireWidget">
+          <div class="widget-header">
+            <div class="widget-title">News / Wire</div>
+            <div class="widget-badge">Live feed</div>
+          </div>
+          <div class="widget-body">
+            <div class="wire-list" id="wireList"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="column-stack right-rail">
+        <section class="widget" id="yieldWidget">
+          <div class="widget-header">
+            <div class="widget-title">Yield curve</div>
+            <div class="widget-badge">Square dashboard module</div>
+          </div>
+          <div class="widget-body yield-wrap">
+            <div class="yield-canvas-wrap"><canvas id="yieldChart"></canvas></div>
+            <div class="yield-table" id="yieldRows"></div>
+          </div>
+        </section>
+
+        <section class="widget" id="ratesWidget">
+          <div class="widget-header">
+            <div class="widget-title">Rates</div>
+            <div class="widget-badge">List format only</div>
+          </div>
+          <div class="widget-body">
+            <div class="rates-grid">
+              <div class="rate-group">
+                <div class="rate-group-title">Policy / benchmark</div>
+                <div class="rate-list" id="policyRates"></div>
+              </div>
+              <div class="rate-group">
+                <div class="rate-group-title">Borrowing / consumer</div>
+                <div class="rate-list" id="borrowingRates"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="widget" id="researchWidget">
+          <div class="widget-header">
+            <div class="widget-title">Research</div>
+            <div class="widget-badge">AI assistant</div>
+          </div>
+          <div class="widget-body">
+            <div class="research-prompts" style="margin-bottom:8px">
+              <button class="prompt-chip" data-dash-prompt="What's going on with the markets today?">Markets today?</button>
+              <button class="prompt-chip" data-dash-prompt="Summarize stocks, commodities, and volatility">Stocks &amp; macro</button>
+              <button class="prompt-chip" data-dash-prompt="Why is oil moving?">Oil</button>
+              <button class="prompt-chip" data-dash-prompt="How are safe-haven assets behaving?">Safe havens</button>
+            </div>
+            <textarea id="dashResearchInput" placeholder="Ask about the market, rates, or macro..."></textarea>
+            <div class="research-actions" style="margin-bottom:8px">
+              <button class="btn-terminal" id="dashResearchBtn">Run analysis</button>
+            </div>
+            <div class="research-output" id="dashResearchOutput" style="margin-top:8px"><span style="color:var(--muted);font-size:10px">Loading market overview...</span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

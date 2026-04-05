@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINANCE MONITOR // MARKETS HUB</title>
+  <script src="theme.js"></script>
+  <script src="config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="markets.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-row">
+      <a class="brand" href="index.html">FINANCE<span>.</span>MONITOR</a>
+      <nav class="nav-links">
+        <a href="index.html">Dashboard</a>
+        <a href="markets.html" class="active">Markets Hub</a>
+      </nav>
+      <div class="nav-meta">
+        <div class="nav-badge">Live data</div>
+        <div class="nav-date" id="navDate"></div>
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">Light</button>
+      </div>
+    </div>
+    <div class="ticker-row">
+      <div class="ticker-title">Alert wire</div>
+      <div class="ticker-stream"><div class="ticker-inner" id="tickerInner"></div></div>
+      <div class="ticker-note">Markets Hub</div>
+    </div>
+  </header>
+
+  <!-- Search bar -->
+  <div class="mkt-search-bar">
+    <div class="mkt-search-inner">
+      <svg class="mkt-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" class="mkt-search-input" id="mktSearch" placeholder="Search stocks, ETFs, crypto...">
+      <div class="mkt-search-results" id="mktSearchResults"></div>
+    </div>
+    <div class="mkt-search-meta">
+      <span id="mktSearchStatus">Streaming live data</span>
+    </div>
+  </div>
+
+  <main class="page-shell">
+
+    <!-- ── INDEX CARDS ROW ──────────────────────────────────────────── -->
+    <section class="mkt-index-section">
+      <div class="mkt-section-header">
+        <div class="mkt-section-title">Benchmark Indexes</div>
+        <div class="mkt-section-badge">ETF proxies + real-time</div>
+      </div>
+      <div class="mkt-index-grid" id="mktIndexGrid">
+        <!-- populated by markets.js -->
+      </div>
+    </section>
+
+    <!-- ── MAIN CONTENT GRID ─────────────────────────────────────────── -->
+    <div class="mkt-main-grid">
+
+      <!-- LEFT: Stock table + News feed -->
+      <div class="mkt-left-col">
+
+        <!-- TRENDING STOCKS TABLE -->
+        <section class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Trending Stocks</div>
+            <div class="mkt-tabs" id="stockTabs">
+              <button class="mkt-tab active" data-group="megacap">Mega-cap</button>
+              <button class="mkt-tab" data-group="tech">Tech</button>
+              <button class="mkt-tab" data-group="finance">Finance</button>
+              <button class="mkt-tab" data-group="energy">Energy</button>
+            </div>
+          </div>
+          <div class="widget-body" style="padding:0">
+            <div class="mkt-stock-header">
+              <span>Symbol</span>
+              <span>Name</span>
+              <span style="text-align:right">Trend</span>
+              <span style="text-align:right">Price</span>
+              <span style="text-align:right">Change</span>
+            </div>
+            <div id="mktStockRows"></div>
+          </div>
+        </section>
+
+        <!-- SECTORS HEATMAP -->
+        <section class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Sector Performance</div>
+            <div class="widget-badge">SPDR ETFs</div>
+          </div>
+          <div class="widget-body" style="padding:8px">
+            <div class="mkt-sector-grid" id="mktSectorGrid"></div>
+          </div>
+        </section>
+
+        <!-- NEWS FEED -->
+        <section class="widget">
+          <div class="widget-header">
+            <div class="widget-title">
+              <span>News Wire</span>
+              <span class="mkt-live-dot"></span>
+              <span style="font-size:8px;color:var(--red)">LIVE</span>
+            </div>
+            <div class="mkt-tabs" id="newsTabs">
+              <button class="mkt-tab active" data-filter="all">All</button>
+              <button class="mkt-tab" data-filter="economy">Economy</button>
+              <button class="mkt-tab" data-filter="tech">Tech</button>
+              <button class="mkt-tab" data-filter="commodities">Commodities</button>
+            </div>
+          </div>
+          <div class="widget-body" style="padding:0">
+            <div class="mkt-news-list" id="mktNewsList"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT: Commodities + AI Chat -->
+      <div class="mkt-right-col">
+
+        <!-- COMMODITIES & CRYPTO PANEL -->
+        <section class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Commodities &amp; Crypto</div>
+            <div class="widget-badge">Spot + proxies</div>
+          </div>
+          <div class="widget-body" style="padding:0">
+            <div class="mkt-comm-section-label">COMMODITIES</div>
+            <div id="mktCommodityRows"></div>
+            <div class="mkt-comm-section-label" style="margin-top:4px">CRYPTO</div>
+            <div id="mktCryptoRows"></div>
+          </div>
+        </section>
+
+        <!-- PORTFOLIO WATCHLIST -->
+        <section class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Watchlist</div>
+            <div class="widget-badge">Custom tracker</div>
+          </div>
+          <div class="widget-body">
+            <div class="mkt-watch-add">
+              <input type="text" class="mkt-watch-input" id="mktWatchInput" placeholder="Add symbol (e.g. AAPL)">
+              <button class="btn-terminal" id="mktWatchAdd">+ Add</button>
+            </div>
+            <div id="mktWatchlist"></div>
+          </div>
+        </section>
+
+        <!-- AI FINANCE CHAT -->
+        <section class="widget mkt-chat-widget">
+          <div class="widget-header">
+            <div class="widget-title">
+              <svg style="width:10px;height:10px;margin-right:4px;vertical-align:middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              AI Finance Assistant
+            </div>
+            <div class="widget-badge">Claude-powered</div>
+          </div>
+          <div class="widget-body mkt-chat-body">
+            <!-- Quick prompts -->
+            <div class="mkt-chat-prompts" id="mktChatPrompts">
+              <button class="mkt-prompt-chip" data-prompt="What's driving markets today?">Markets today?</button>
+              <button class="mkt-prompt-chip" data-prompt="Summarize current commodity movements">Commodities</button>
+              <button class="mkt-prompt-chip" data-prompt="Explain the current yield curve shape and what it signals">Yield curve</button>
+              <button class="mkt-prompt-chip" data-prompt="What are safe-haven assets doing right now?">Safe havens</button>
+              <button class="mkt-prompt-chip" data-prompt="Give me a macro overview of global risk">Macro risk</button>
+              <button class="mkt-prompt-chip" data-prompt="What sectors are outperforming and why?">Sectors</button>
+            </div>
+            <!-- Chat messages -->
+            <div class="mkt-chat-messages" id="mktChatMessages">
+              <div class="mkt-chat-msg assistant">
+                <div class="mkt-msg-icon">AI</div>
+                <div class="mkt-msg-bubble">I'm your AI finance assistant. Ask me about markets, stocks, macro trends, rates, or any financial topic — or use the quick prompts above.</div>
+              </div>
+            </div>
+            <!-- Input -->
+            <div class="mkt-chat-input-row">
+              <textarea class="mkt-chat-input" id="mktChatInput" placeholder="Ask about markets, rates, macro..." rows="2"></textarea>
+              <button class="mkt-chat-send" id="mktChatSend">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="markets.js"></script>
+</body>
+</html>
