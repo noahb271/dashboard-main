@@ -201,6 +201,7 @@ function asChangeClass(text) {
 
 function renderHero() {
   const wrap = document.getElementById('heroOverview');
+  if (!wrap) return;
   wrap.innerHTML = indexDefs.map(def => {
     const item = indexStore[def.id] || FALLBACK.indices[def.id];
     const change = `${item.changePct >= 0 ? '+' : ''}${item.changePct.toFixed(2)}%`;
@@ -216,6 +217,7 @@ function renderHero() {
 
 function renderMarketRows() {
   const wrap = document.getElementById('marketRows');
+  if (!wrap) return;
   wrap.innerHTML = indexRowSymbols.map(symbol => {
     // For the four chart symbols prefer indexStore (candle-derived, more accurate)
     const indexDef = indexDefs.find(d => d.symbol === symbol);
@@ -245,6 +247,7 @@ function renderMarketRows() {
 
 function renderCommodityRows() {
   const wrap = document.getElementById('commodityRows');
+  if (!wrap) return;
 
   const proxyRows = commodityDefs.map(symbol => {
     const stored = watchlistStore[symbol];
@@ -421,6 +424,7 @@ async function drawVixChart() {
 function renderRates() {
   const policy = document.getElementById('policyRates');
   const borrowing = document.getElementById('borrowingRates');
+  if (!policy || !borrowing) return;
   const draw = (rows) => rows.map(([label, value]) => `
     <div class="rate-row">
       <div class="rate-label">${label}</div>
@@ -433,6 +437,7 @@ function renderRates() {
 
 function renderNews() {
   const wrap = document.getElementById('newsGrid');
+  if (!wrap) return;
   wrap.innerHTML = FALLBACK.news.map(item => `
     <article class="news-card">
       <div class="news-source">${item.source}</div>
@@ -444,6 +449,7 @@ function renderNews() {
 
 function renderWire() {
   const wrap = document.getElementById('wireList');
+  if (!wrap) return;
   const wireItems = FALLBACK.wire.map(item => ({ source: item.source, headline: item.headline, age: item.age }));
   const newsItems = FALLBACK.news.map(item => ({ source: item.source, headline: item.title, age: item.age }));
   const seen = new Set();
@@ -499,6 +505,7 @@ function ytdMonthLabels(dates) {
 }
 
 function drawMainChart() {
+  if (!document.getElementById('mainChart')) return;
   const def   = indexDefs.find(d => d.id === selectedIndex);
   const item  = indexStore[selectedIndex] || FALLBACK.indices[selectedIndex];
   const closes   = item.closes || [];
@@ -585,8 +592,9 @@ function initChartTabs() {
 }
 
 function renderYieldTable(values) {
-  const max = Math.max(...values.map(v => v.value), 5.2);
   const wrap = document.getElementById('yieldRows');
+  if (!wrap) return;
+  const max = Math.max(...values.map(v => v.value), 5.2);
   wrap.innerHTML = values.map(item => `
     <div class="yield-row">
       <div class="label-main">${item.tenor}</div>
@@ -597,8 +605,10 @@ function renderYieldTable(values) {
 }
 
 function drawYieldChart(values) {
+  const yieldCanvas = document.getElementById('yieldChart');
+  if (!yieldCanvas) return;
   if (yieldChart) yieldChart.destroy();
-  yieldChart = new Chart(document.getElementById('yieldChart'), {
+  yieldChart = new Chart(yieldCanvas, {
     type: 'line',
     data: {
       labels: values.map(v => v.tenor),
